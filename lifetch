@@ -1,1 +1,40 @@
 #!/usr/bin/env bash
+
+user() {
+    local host
+    host=$(cat /etc/hostname 2>/dev/null || hostname)
+    printf '%s@%s' "${USER:-user}" "$host"
+}
+
+os() {
+  if [[ -r /etc/os-release ]]; then
+    . /etc/os-release
+    OS_ID="${ID:-linux}"
+    printf '%s' "${PRETTY_NAME:-$NAME}"
+  else
+    OS_ID="linux"
+    uname -o
+  fi
+}
+
+kernel() {
+    uname -r
+}
+
+wm() {
+    printf '%s' "${XDG_CURRENT_DESKTOP:-${DESKTOP_SESSION:-unknown}}"
+}
+
+name_os=$(os)
+
+info=(
+  "${C_BOLD}$(user)${C_RESET}"
+  "----------------"
+  "${C_BOLD}$(os)${C_RESET}"
+  "${C_BOLD}$(kernel)${C_RESET}"
+  "${C_BOLD}$(wm)${C_RESET}"
+)
+
+for line in "${info[@]}"; do
+  printf '%b\n' "$line"
+done
