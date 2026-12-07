@@ -31,6 +31,19 @@ wm() {
 
 name_os=$(os)
 
+logo=(
+  "${bold}${color}⠀⠀⠀⠀⣠⣤⣶⣶⣶⣤⣄⡀⠀${default}"
+  "${bold}${color}⠀⠀⣴⣾⣿⣿⣿⣿⣿⣧⡀⠈⠢${default}"
+  "${bold}${color}⠀⣼⣿⣿⣿⣿⣿⣿⣿⡿⠁⠀⠀${default}"
+  "${bold}${color}⢰⡿⣿⣿⣿⣿⣿⣿⣿⣿⠀⠀⠀${default}"
+  "${bold}${color}⠘⣽⡿⠿⠿⣿⣿⣿⣿⣿⣦⣤⡀${default}"
+  "${bold}${color}⠀⣟⠀⠀⠀⣸⣿⡏⠀⠀⠀⢹⠗${default}"
+  "${bold}${color}⠀⣿⣷⣶⣾⡿⠁⠙⣄⣀⣀⣠⡀${default}"
+  "${bold}${color}⠀⠙⠙⢿⡿⣷⣶⣤⣿⣿⡿⠿⠃${default}"
+  "${bold}${color}⠀⠀⠀⠺⡏⡏⡏⡏⡏⠉⠁⠀⠀${default}"
+  "${bold}${color}⠀⠀⠀⠀⠀⠀⠁⠁⠀⠀⠀⠀⠀${default}"
+)
+
 info=(
   "${bold}${color}$(user)${default}"
   "----------------"
@@ -39,6 +52,9 @@ info=(
   "${bold}${color}WM:${default} $(wm)"
 )
 
-for line in "${info[@]}"; do
-  printf '%b\n' "$line"
+max=${#logo[@]}
+(( ${#info[@]} > max )) && max=${#info[@]}
+
+for (( i = 0; i < max; i++ )); do
+  printf '%b   %b\n' "${logo[i]:-}" "${info[i]:-}"
 done
