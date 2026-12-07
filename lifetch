@@ -26,7 +26,25 @@ kernel() {
 }
 
 wm() {
-    printf '%s' "${XDG_CURRENT_DESKTOP:-${DESKTOP_SESSION:-unknown}}"
+    if [[ -n "${XDG_CURRENT_DESKTOP:-}" ]]; then
+        printf '%s' "$XDG_CURRENT_DESKTOP"
+        return
+    elif [[ -n "${DESKTOP_SESSION:-}" ]]; then
+        printf '%s' "$DESKTOP_SESSION"
+        return
+    fi
+
+    if [[ -n "${DISPLAY:-}" || -n "${WAYLAND_DISPLAY:-}" ]] && command -v pgrep &>/dev/null; then
+        local w
+        for w in dwm i3 bspwm awesome openbox qtile xmonad Hyprland sway river; do
+            if pgrep -xu "$USER" "$w" &>/dev/null; then
+                printf '%s' "$w"
+                return
+            fi
+        done
+    fi
+
+    printf '%s' "none"
 }
 
 name_os=$(os)
