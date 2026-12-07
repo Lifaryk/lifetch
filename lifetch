@@ -25,6 +25,25 @@ kernel() {
     uname -r
 }
 
+mem() {
+    LC_ALL=C free -m | awk '/^Mem:/ {printf "%dM / %dM", $3, $2}'
+}
+
+cpu() {
+  awk -F: '/model name/ {gsub(/^[ \t]+/, "", $2); print $2; exit}' /proc/cpuinfo
+}
+
+gpu() {
+  if ! command -v lspci &>/dev/null; then
+    printf 'unknown'
+    return
+  fi
+  local list dgpu
+  list=$(lspci | grep -iE 'vga|3d|display' | sed -E 's/^.*: //; s/ \(rev .*\)//; s/^(NVIDIA|Intel|AMD) .*\[([^]]+)\].*/\1 \2/; s/.*\[([^]]+)\].*/\1/')
+  dgpu=$(printf '%s\n' "$list" | grep -i 'nvidia' | head -n1)
+  printf '%s' "${dgpu:-$(printf '%s\n' "$list" | head -n1)}"
+}
+
 wm() {
     if [[ -n "${XDG_CURRENT_DESKTOP:-}" ]]; then
         printf '%s' "$XDG_CURRENT_DESKTOP"
@@ -67,6 +86,9 @@ info=(
   "----------------"
   "${bold}${color}OS:${default} $(os)"
   "${bold}${color}Kernel:${default} $(kernel)"
+  "${bold}${color}Memory:${default} $(mem)"
+  "${bold}${color}CPU:${default} $(cpu)"
+  "${bold}${color}GPU:${default} $(gpu)"
   "${bold}${color}WM:${default} $(wm)"
 )
 
