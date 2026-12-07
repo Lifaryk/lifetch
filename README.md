@@ -24,7 +24,7 @@ Minimalist, fast system fetch utility written in pure Bash.
 ## Quick Install
 
 ```bash
-git clone [https://github.com/Lifaryk/lifetch](https://github.com/Lifaryk/lifetch)
+git clone https://github.com/Lifaryk/lifetch
 cd lifetch
 chmod +x install.sh
 ./install.sh
