@@ -3,6 +3,59 @@
 default=$'\e[0m'
 bold=$'\e[1m'
 color=$'\e[38;5;175m'
+minimal=false
+
+theme() {
+    case "${1:-}" in
+        rose|pink) color=$'\e[38;5;175m' ;;
+        blue|arch) color=$'\e[38;5;111m' ;;
+        green|void) color=$'\e[38;5;114m' ;;
+        red) color=$'\e[38;5;203m' ;;
+        yellow) color=$'\e[38;5;221m' ;;
+        *)
+            printf 'Unknown theme: %s\n' "$1" >&2
+            printf 'Themes: rose, blue, green, red and yellow\n' >&2
+            exit 1
+            ;;
+    esac
+}
+
+show_help() {
+    cat <<'EOF'
+Usage: lifetch [options]
+
+Options:
+  --help          Show this help message
+  --minimal       Hide logo
+  --theme NAME    Set accent color (rose, blue, green, red and yellow)
+EOF
+}
+
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --help|-h)
+            show_help
+            exit 0
+            ;;
+        --minimal|-m)
+            minimal=true
+            shift
+            ;;
+        --theme|-t)
+            if [[ -z "${2:-}" ]]; then
+                printf 'Error: --theme requires an argument\n' >&2
+                exit 1
+            fi
+            theme "$2"
+            shift 2
+            ;;
+        *)
+            printf 'Unknown option: %s\n' "$1" >&2
+            show_help >&2
+            exit 1
+            ;;
+    esac
+done
 
 user() {
     local host
@@ -81,20 +134,36 @@ logo=(
   "${bold}${color}⠀⠀⠀⠀⠀⠀⠁⠁⠀⠀⠀⠀⠀${default}"
 )
 
-info=(
-  "${bold}${color}$(user)${default}"
-  "----------------"
-  "${bold}${color}OS:${default} $(os)"
-  "${bold}${color}Kernel:${default} $(kernel)"
-  "${bold}${color}Memory:${default} $(mem)"
-  "${bold}${color}CPU:${default} $(cpu)"
-  "${bold}${color}GPU:${default} $(gpu)"
-  "${bold}${color}WM:${default} $(wm)"
-)
+if [[ "$minimal" == true ]]; then
+    info=(
+      "${bold}${color}$(user)${default}"
+      "----------------"
+      "${bold}${color}OS:${default} ${name_os}"
+      "${bold}${color}Kernel:${default} $(kernel)"
+      "${bold}${color}Memory:${default} $(mem)"
+    )
+else
+    info=(
+      "${bold}${color}$(user)${default}"
+      "----------------"
+      "${bold}${color}OS:${default} ${name_os}"
+      "${bold}${color}Kernel:${default} $(kernel)"
+      "${bold}${color}Memory:${default} $(mem)"
+      "${bold}${color}CPU:${default} $(cpu)"
+      "${bold}${color}GPU:${default} $(gpu)"
+      "${bold}${color}WM:${default} $(wm)"
+    )
+fi
 
-max=${#logo[@]}
-(( ${#info[@]} > max )) && max=${#info[@]}
+if [[ "$minimal" == true ]]; then
+    for line in "${info[@]}"; do
+        printf '%b\n' "$line"
+    done
+else
+    max=${#logo[@]}
+    (( ${#info[@]} > max )) && max=${#info[@]}
 
-for (( i = 0; i < max; i++ )); do
-  printf '%b   %b\n' "${logo[i]:-}" "${info[i]:-}"
-done
+    for (( i = 0; i < max; i++ )); do
+        printf '%b   %b\n' "${logo[i]:-}" "${info[i]:-}"
+    done
+fi
