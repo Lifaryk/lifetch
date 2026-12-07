@@ -1,5 +1,9 @@
 #!/usr/bin/env bash
 
+default=$'\e[0m'
+bold=$'\e[1m'
+color=$'\e[38;5;175m'
+
 user() {
     local host
     host=$(cat /etc/hostname 2>/dev/null || hostname)
@@ -28,11 +32,11 @@ wm() {
 name_os=$(os)
 
 info=(
-  "${C_BOLD}$(user)${C_RESET}"
+  "${bold}${color}$(user)${default}"
   "----------------"
-  "${C_BOLD}$(os)${C_RESET}"
-  "${C_BOLD}$(kernel)${C_RESET}"
-  "${C_BOLD}$(wm)${C_RESET}"
+  "${bold}${color}OS:${default} $(os)"
+  "${bold}${color}Kernel:${default} $(kernel)"
+  "${bold}${color}WM:${default} $(wm)"
 )
 
 for line in "${info[@]}"; do
