@@ -24,3 +24,9 @@ git clone https://github.com/Lifaryk/lifetch.git
 cd lifetch
 chmod +x install.sh
 ./install.sh
+```
+
+## Usage
+```bash
+lifetch
+```
