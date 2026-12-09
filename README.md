@@ -30,3 +30,7 @@ chmod +x install.sh
 ```bash
 lifetch
 ```
+
+## License
+
+This project is licensed under the [MIT License](LICENSE).
